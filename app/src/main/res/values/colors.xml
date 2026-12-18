@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_app">#0B0D10</color>
+    <color name="bg_card">#14181F</color>
+    <color name="border_card">#232934</color>
+    <color name="bg_input">#1B202A</color>
+    <color name="border_input_focused">#FFFFFF</color>
+
+    <color name="btn_primary_bg">#FFFFFF</color>
+    <color name="btn_primary_text">#0B0D10</color>
+    <color name="btn_secondary_bg">#1E2430</color>
+    <color name="btn_secondary_text">#FFFFFF</color>
+    <color name="btn_secondary_border">#2D3545</color>
+
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
+
+    <color name="nav_active_bg">#222936</color>
+    <color name="nav_inactive">#64748B</color>
+
+    <color name="present_text">#34D399</color>
+    <color name="present_bg">#14332A</color>
+    <color name="present_border">#1F4D3E</color>
+
+    <color name="absent_text">#F87171</color>
+    <color name="absent_bg">#36191D</color>
+    <color name="absent_border">#52252B</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="ic_launcher_background">#14181F</color>
+</resources>

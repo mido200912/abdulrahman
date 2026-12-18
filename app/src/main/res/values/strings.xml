@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Attendance</string>
+    <string name="app_dashboard_title">Attendance</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_attend">Attend</string>
+    <string name="nav_students">Students</string>
+    <string name="nav_history">History</string>
+
+    <string name="kpi_students">STUDENTS</string>
+    <string name="kpi_sessions">SESSIONS</string>
+    <string name="kpi_avg_rate">AVG RATE</string>
+
+    <string name="section_start_session">Start New Session</string>
+    <string name="label_course_name">Course Name</string>
+    <string name="hint_course_name">e.g. Mobile Application Development</string>
+    <string name="label_section">Section / Group</string>
+    <string name="hint_section">e.g. Section 1</string>
+    <string name="label_date">Date (yyyy-MM-dd)</string>
+    <string name="hint_date">yyyy-MM-dd</string>
+    <string name="label_notes_optional">Notes (Optional)</string>
+    <string name="hint_notes">e.g. Lab 3 - RecyclerView &amp; Adapters</string>
+
+    <string name="btn_start_session">Start Attendance Session</string>
+    <string name="quick_session_course">Quick Session</string>
+    <string name="quick_session_section">Section 1</string>
+
+    <string name="error_required">This field is required</string>
+    <string name="error_invalid_date">Use format yyyy-MM-dd</string>
+    <string name="toast_fill_session_details">Please fill in all required session details</string>
+    <string name="toast_missing_session_info">Missing session details</string>
+    <string name="toast_session_not_found">Session not found</string>
+
+    <string name="title_students">Students</string>
+    <string name="hint_search_students">Search by name or ID...</string>
+    <string name="students_empty">No students match your search.</string>
+    <string name="dialog_add_student_title">Add Student</string>
+    <string name="dialog_edit_student_title">Edit Student</string>
+    <string name="label_student_name">Student Name</string>
+    <string name="hint_student_name">e.g. Tariq Mansour</string>
+    <string name="label_student_id">Student ID</string>
+    <string name="hint_student_id">e.g. CS2023-013</string>
+    <string name="error_invalid_student_name">Name must be 2 to 50 characters</string>
+    <string name="error_invalid_student_id">ID must be 3 to 20 alphanumeric/hyphen characters</string>
+    <string name="error_duplicate_student_id">This Student ID already exists</string>
+    <string name="toast_student_added">Added %1$s (Total: %2$d)</string>
+    <string name="toast_student_updated">Updated %1$s</string>
+    <string name="dialog_delete_student_title">Delete Student?</string>
+    <string name="dialog_delete_student_message">Remove %1$s (%2$s) from the roster? Past session snapshots will remain intact.</string>
+    <string name="toast_student_deleted">Removed %1$s</string>
+    <string name="rate_na">N/A</string>
+
+    <string name="title_take_attendance">Take Attendance</string>
+    <string name="title_edit_attendance">Edit Attendance</string>
+    <string name="label_present">Present</string>
+    <string name="label_absent">Absent</string>
+    <string name="label_rate">Rate</string>
+    <string name="status_present">Present</string>
+    <string name="status_absent">Absent</string>
+
+    <string name="filter_all">All</string>
+    <string name="filter_present">Present</string>
+    <string name="filter_absent">Absent</string>
+
+    <string name="btn_all_present">All Present</string>
+    <string name="btn_clear">Clear</string>
+    <string name="btn_invert">Invert</string>
+    <string name="btn_save_attendance">Save Attendance</string>
+    <string name="btn_update_attendance">Update Attendance</string>
+    <string name="dialog_edit_session_info_title">Edit Session Info</string>
+    <string name="toast_session_info_updated">Session details updated</string>
+
+    <string name="dialog_save_attendance_title">Save Attendance?</string>
+    <string name="dialog_update_attendance_title">Update Attendance?</string>
+    <string name="dialog_save_attendance_message">Course: %1$s (%2$s | %3$s)\nPresent: %4$d\nAbsent: %5$d\nTotal: %6$d</string>
+    <string name="toast_attendance_saved">Attendance saved (%1$d / %2$d present)</string>
+    <string name="toast_attendance_updated">Attendance updated (%1$d / %2$d present)</string>
+
+    <string name="title_history">Attendance History</string>
+    <string name="hint_search_sessions">Search course, section, date, or notes...</string>
+    <string name="sessions_count_pill">%1$d</string>
+    <string name="history_empty">No recorded sessions found.</string>
+    <string name="dialog_delete_session_title">Delete Session?</string>
+    <string name="dialog_delete_session_message">Delete "%1$s" (%2$s | %3$s)? This action cannot be undone.</string>
+    <string name="toast_session_deleted">Session deleted</string>
+
+    <string name="title_session_details">Session Details</string>
+    <string name="section_date_format">%1$s | %2$s</string>
+    <string name="section_date_time_format">%1$s | %2$s | %3$s</string>
+    <string name="student_id_year_format">%1$s · Year %2$d</string>
+    <string name="year_all">All Years</string>
+    <string name="year_1">Year 1</string>
+    <string name="year_2">Year 2</string>
+    <string name="year_3">Year 3</string>
+    <string name="label_academic_year">Academic Year</string>
+    <string name="label_current_time">Live Time</string>
+    <string name="ratio_present">%1$d / %2$d Present</string>
+    <string name="student_records_header">Student Breakdown</string>
+    <string name="btn_export_csv">Export to Excel (.csv)</string>
+    <string name="toast_export_saved">Saved: %1$s</string>
+    <string name="dialog_export_complete_title">Export Complete</string>
+    <string name="dialog_export_complete_message">File: %1$s\nLocation: %2$s</string>
+    <string name="dialog_export_failed_title">Export Failed</string>
+    <string name="error_export_failed">Unable to export CSV file.</string>
+    <string name="toast_no_students_export">No students to export</string>
+
+    <string name="action_add">Add</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_update">Update</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_ok">OK</string>
+
+    <string name="cd_app_logo">Attendance logo</string>
+    <string name="cd_student_avatar">Student avatar</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_add_student">Add student</string>
+    <string name="cd_export_csv">Export CSV</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_empty">Empty state icon</string>
+</resources>
