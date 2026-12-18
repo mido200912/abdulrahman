@@ -117,6 +117,12 @@
     <string name="cd_back">Go back</string>
     <string name="cd_add_student">Add student</string>
     <string name="cd_export_csv">Export CSV</string>
+    <string name="cd_import_excel">Import Excel or CSV</string>
+    <string name="toast_import_success">Imported %1$d students</string>
+    <string name="dialog_import_result_title">Import Complete</string>
+    <string name="dialog_import_result_message">File: %1$s\nAdded: %2$d\nSkipped (Duplicates): %3$d\nInvalid Rows: %4$d</string>
+    <string name="dialog_import_failed_title">Import Failed</string>
+    <string name="error_import_failed">Unable to read the selected file.</string>
     <string name="cd_edit">Edit</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_search">Search</string>

@@ -39,6 +39,18 @@
             android:layout_weight="1" />
 
         <ImageButton
+            android:id="@+id/btnImportStudentsExcel"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_icon_btn"
+            android:contentDescription="@string/cd_import_excel"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_upload"
+            app:tint="@color/text_primary" />
+
+        <ImageButton
             android:id="@+id/btnExportStudentsCsv"
             android:layout_width="38dp"
             android:layout_height="38dp"

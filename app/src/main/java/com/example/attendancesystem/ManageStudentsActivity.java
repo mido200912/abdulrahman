@@ -1,5 +1,6 @@
 package com.example.attendancesystem;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -11,6 +12,8 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +27,7 @@ import com.example.attendancesystem.model.Student;
 import com.example.attendancesystem.util.BottomNavHelper;
 import com.example.attendancesystem.util.CsvExporter;
 import com.example.attendancesystem.util.DarkDialogHelper;
+import com.example.attendancesystem.util.StudentFileImporter;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -51,6 +55,9 @@ public class ManageStudentsActivity extends AppCompatActivity {
     private TextView chipYear2;
     private TextView chipYear3;
 
+    private final ActivityResultLauncher<String[]> importFileLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::handleImportUri);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,6 +75,7 @@ public class ManageStudentsActivity extends AppCompatActivity {
         chipYear3 = findViewById(R.id.chipYear3);
         ImageButton btnAddStudent = findViewById(R.id.btnAddStudent);
         ImageButton btnExportStudentsCsv = findViewById(R.id.btnExportStudentsCsv);
+        ImageButton btnImportStudentsExcel = findViewById(R.id.btnImportStudentsExcel);
 
         rvStudentsManage.setLayoutManager(new LinearLayoutManager(this));
         adapter = new StudentManageAdapter(
@@ -104,6 +112,14 @@ public class ManageStudentsActivity extends AppCompatActivity {
 
         btnAddStudent.setOnClickListener(v -> showStudentFormDialog(null));
         btnExportStudentsCsv.setOnClickListener(v -> exportRosterCsv());
+        btnImportStudentsExcel.setOnClickListener(v -> importFileLauncher.launch(new String[]{
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "text/csv",
+                "text/comma-separated-values",
+                "application/csv",
+                "text/plain",
+                "*/*"
+        }));
 
         chipYearAll.setOnClickListener(v -> setYearFilter(0));
         chipYear1.setOnClickListener(v -> setYearFilter(1));
@@ -305,6 +321,49 @@ public class ManageStudentsActivity extends AppCompatActivity {
             DarkDialogHelper.showConfirm(
                     this,
                     getString(R.string.dialog_export_failed_title),
+                    err,
+                    getString(R.string.action_ok),
+                    null,
+                    true,
+                    null
+            );
+        }
+    }
+
+    private void handleImportUri(@Nullable Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        try {
+            StudentFileImporter.ImportResult result =
+                    StudentFileImporter.importFromUri(this, uri, repository);
+            refreshList();
+            Toast.makeText(
+                    this,
+                    getString(R.string.toast_import_success, result.getAdded()),
+                    Toast.LENGTH_SHORT
+            ).show();
+            DarkDialogHelper.showConfirm(
+                    this,
+                    getString(R.string.dialog_import_result_title),
+                    getString(
+                            R.string.dialog_import_result_message,
+                            result.getFileName(),
+                            result.getAdded(),
+                            result.getSkippedDuplicates(),
+                            result.getInvalidRows()
+                    ),
+                    getString(R.string.action_ok),
+                    null,
+                    false,
+                    null
+            );
+        } catch (IOException e) {
+            String err = e.getMessage() != null ? e.getMessage() : getString(R.string.error_import_failed);
+            Toast.makeText(this, err, Toast.LENGTH_LONG).show();
+            DarkDialogHelper.showConfirm(
+                    this,
+                    getString(R.string.dialog_import_failed_title),
                     err,
                     getString(R.string.action_ok),
                     null,
