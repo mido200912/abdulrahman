@@ -2,6 +2,7 @@ package com.example.attendancesystem;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -12,14 +13,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.attendancesystem.data.AttendanceRepository;
 import com.example.attendancesystem.util.BottomNavHelper;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Dashboard home screen with live KPIs, quick session setup card, and persistent bottom nav.
- */
 public class MainActivity extends AppCompatActivity {
 
     private AttendanceRepository repository;
@@ -53,7 +50,12 @@ public class MainActivity extends AppCompatActivity {
         tvTodaySubtitle.setText(new SimpleDateFormat("EEE, MMM dd, yyyy", Locale.US).format(now));
         etDate.setText(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now));
 
-        btnStartAttendance.setOnClickListener(v -> handleStartAttendance());
+        btnStartAttendance.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startAttendanceSession();
+            }
+        });
 
         BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
         refreshStats();
@@ -72,7 +74,7 @@ public class MainActivity extends AppCompatActivity {
         tvAvgRate.setText(String.format(Locale.US, "%.0f%%", avg));
     }
 
-    private void handleStartAttendance() {
+    private void startAttendanceSession() {
         String course = etCourseName.getText().toString().trim();
         String section = etSection.getText().toString().trim();
         String date = etDate.getText().toString().trim();
@@ -96,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.toast_fill_session_details, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!isValidIsoDate(date)) {
+        if (!AttendanceRepository.isValidDate(date)) {
             etDate.setError(getString(R.string.error_invalid_date));
             etDate.requestFocus();
             Toast.makeText(this, R.string.error_invalid_date, Toast.LENGTH_SHORT).show();
@@ -109,19 +111,5 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra(TakeAttendanceActivity.EXTRA_DATE, date);
         intent.putExtra(TakeAttendanceActivity.EXTRA_NOTES, notes);
         startActivity(intent);
-    }
-
-    private boolean isValidIsoDate(String value) {
-        if (value.length() != 10) {
-            return false;
-        }
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        sdf.setLenient(false);
-        try {
-            Date parsed = sdf.parse(value);
-            return parsed != null && sdf.format(parsed).equals(value);
-        } catch (ParseException e) {
-            return false;
-        }
     }
 }

@@ -51,18 +51,6 @@
             app:tint="@color/text_primary" />
 
         <ImageButton
-            android:id="@+id/btnExportStudentsCsv"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_icon_btn"
-            android:contentDescription="@string/cd_export_csv"
-            android:padding="9dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_download"
-            app:tint="@color/text_primary" />
-
-        <ImageButton
             android:id="@+id/btnAddStudent"
             android:layout_width="38dp"
             android:layout_height="38dp"

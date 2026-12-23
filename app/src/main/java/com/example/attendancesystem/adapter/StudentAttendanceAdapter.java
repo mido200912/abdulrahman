@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -20,9 +21,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * RecyclerView adapter for marking attendance with live search & status filtering.
- */
 public class StudentAttendanceAdapter extends RecyclerView.Adapter<StudentAttendanceAdapter.ViewHolder> {
 
     public enum FilterMode {
@@ -42,7 +40,7 @@ public class StudentAttendanceAdapter extends RecyclerView.Adapter<StudentAttend
 
     private String currentQuery = "";
     private FilterMode currentFilter = FilterMode.ALL;
-    private int currentYear = 0; // 0 = All Years, 1..3 = specific year
+    private int currentYear = 0;
 
     public StudentAttendanceAdapter(
             List<Student> students,
@@ -64,38 +62,48 @@ public class StudentAttendanceAdapter extends RecyclerView.Adapter<StudentAttend
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull final ViewHolder holder, int position) {
         int masterIndex = visibleIndices.get(position);
         Student student = allStudents.get(masterIndex);
+        Context context = holder.itemView.getContext();
+
         holder.tvStudentName.setText(student.getName());
-        holder.tvStudentId.setText(holder.itemView.getContext().getString(
+        holder.tvStudentId.setText(context.getString(
                 R.string.student_id_year_format,
                 student.getId(),
                 student.getYear()
         ));
 
-        // Clear listener before setting checked state to prevent recycled view callbacks.
+        // نلغي الـ Listener القديم قبل تغيير حالة الـ CheckBox لتجنب أخطاء إعادة التدوير في RecyclerView
         holder.checkBox.setOnCheckedChangeListener(null);
         boolean isPresent = presentStates[masterIndex];
         holder.checkBox.setChecked(isPresent);
         updateStatusBadge(holder.tvStatusBadge, isPresent);
 
-        holder.checkBox.setOnCheckedChangeListener((buttonView, checked) -> {
-            int adapterPos = holder.getBindingAdapterPosition();
-            if (adapterPos == RecyclerView.NO_POSITION) {
-                return;
-            }
-            int idx = visibleIndices.get(adapterPos);
-            presentStates[idx] = checked;
-            updateStatusBadge(holder.tvStatusBadge, checked);
-            notifyCountsChanged();
-            if (currentFilter != FilterMode.ALL) {
-                rebuildVisibleIndices();
-                notifyDataSetChanged();
+        holder.checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean checked) {
+                int adapterPos = holder.getBindingAdapterPosition();
+                if (adapterPos == RecyclerView.NO_POSITION) {
+                    return;
+                }
+                int idx = visibleIndices.get(adapterPos);
+                presentStates[idx] = checked;
+                updateStatusBadge(holder.tvStatusBadge, checked);
+                notifyCountsChanged();
+                if (currentFilter != FilterMode.ALL) {
+                    rebuildVisibleIndices();
+                    notifyDataSetChanged();
+                }
             }
         });
 
-        holder.itemView.setOnClickListener(v -> holder.checkBox.toggle());
+        holder.itemView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                holder.checkBox.toggle();
+            }
+        });
     }
 
     private void updateStatusBadge(TextView badge, boolean isPresent) {
@@ -117,8 +125,16 @@ public class StudentAttendanceAdapter extends RecyclerView.Adapter<StudentAttend
     }
 
     public void filter(String query, FilterMode mode, int year) {
-        this.currentQuery = query != null ? query.trim().toLowerCase(Locale.US) : "";
-        this.currentFilter = mode != null ? mode : FilterMode.ALL;
+        if (query != null) {
+            this.currentQuery = query.trim().toLowerCase(Locale.US);
+        } else {
+            this.currentQuery = "";
+        }
+        if (mode != null) {
+            this.currentFilter = mode;
+        } else {
+            this.currentFilter = FilterMode.ALL;
+        }
         this.currentYear = year;
         rebuildVisibleIndices();
         notifyDataSetChanged();

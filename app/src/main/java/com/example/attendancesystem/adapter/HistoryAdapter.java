@@ -18,9 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * RecyclerView adapter displaying saved attendance sessions in history with edit/delete actions.
- */
 public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHolder> {
 
     public interface OnSessionActionListener {
@@ -57,7 +54,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        AttendanceSession session = sessions.get(position);
+        final AttendanceSession session = sessions.get(position);
         Context context = holder.itemView.getContext();
 
         holder.tvCourseName.setText(session.getCourseName());
@@ -99,21 +96,30 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
             holder.tvPercentageBadge.setTextColor(ContextCompat.getColor(context, R.color.absent_text));
         }
 
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onSessionClick(session);
+        holder.itemView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    listener.onSessionClick(session);
+                }
             }
         });
 
-        holder.btnEditSession.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onEditSession(session);
+        holder.btnEditSession.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    listener.onEditSession(session);
+                }
             }
         });
 
-        holder.btnDeleteSession.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onDeleteSession(session);
+        holder.btnDeleteSession.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    listener.onDeleteSession(session);
+                }
             }
         });
     }

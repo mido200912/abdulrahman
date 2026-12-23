@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Attendance</string>
-    <string name="app_dashboard_title">Attendance</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_attend">Attend</string>
     <string name="nav_students">Students</string>
     <string name="nav_history">History</string>
 
-    <string name="kpi_students">STUDENTS</string>
-    <string name="kpi_sessions">SESSIONS</string>
-    <string name="kpi_avg_rate">AVG RATE</string>
+    <string name="stat_students">STUDENTS</string>
+    <string name="stat_sessions">SESSIONS</string>
+    <string name="stat_avg_rate">AVG RATE</string>
 
     <string name="section_start_session">Start New Session</string>
     <string name="label_course_name">Course Name</string>
@@ -20,7 +19,7 @@
     <string name="label_date">Date (yyyy-MM-dd)</string>
     <string name="hint_date">yyyy-MM-dd</string>
     <string name="label_notes_optional">Notes (Optional)</string>
-    <string name="hint_notes">e.g. Lab 3 - RecyclerView &amp; Adapters</string>
+    <string name="hint_notes">e.g. Lecture 3 or Lab 2</string>
 
     <string name="btn_start_session">Start Attendance Session</string>
     <string name="quick_session_course">Quick Session</string>
@@ -40,14 +39,14 @@
     <string name="label_student_name">Student Name</string>
     <string name="hint_student_name">e.g. Tariq Mansour</string>
     <string name="label_student_id">Student ID</string>
-    <string name="hint_student_id">e.g. CS2023-013</string>
+    <string name="hint_student_id">e.g. CS2024-013</string>
     <string name="error_invalid_student_name">Name must be 2 to 50 characters</string>
     <string name="error_invalid_student_id">ID must be 3 to 20 alphanumeric/hyphen characters</string>
     <string name="error_duplicate_student_id">This Student ID already exists</string>
     <string name="toast_student_added">Added %1$s (Total: %2$d)</string>
     <string name="toast_student_updated">Updated %1$s</string>
     <string name="dialog_delete_student_title">Delete Student?</string>
-    <string name="dialog_delete_student_message">Remove %1$s (%2$s) from the roster? Past session snapshots will remain intact.</string>
+    <string name="dialog_delete_student_message">Delete %1$s (%2$s) from the student list?</string>
     <string name="toast_student_deleted">Removed %1$s</string>
     <string name="rate_na">N/A</string>
 
@@ -82,28 +81,20 @@
     <string name="sessions_count_pill">%1$d</string>
     <string name="history_empty">No recorded sessions found.</string>
     <string name="dialog_delete_session_title">Delete Session?</string>
-    <string name="dialog_delete_session_message">Delete "%1$s" (%2$s | %3$s)? This action cannot be undone.</string>
+    <string name="dialog_delete_session_message">Delete %1$s (%2$s | %3$s)?</string>
     <string name="toast_session_deleted">Session deleted</string>
 
     <string name="title_session_details">Session Details</string>
     <string name="section_date_format">%1$s | %2$s</string>
     <string name="section_date_time_format">%1$s | %2$s | %3$s</string>
-    <string name="student_id_year_format">%1$s · Year %2$d</string>
+    <string name="student_id_year_format">%1$s - Year %2$d</string>
     <string name="year_all">All Years</string>
     <string name="year_1">Year 1</string>
     <string name="year_2">Year 2</string>
     <string name="year_3">Year 3</string>
     <string name="label_academic_year">Academic Year</string>
-    <string name="label_current_time">Live Time</string>
     <string name="ratio_present">%1$d / %2$d Present</string>
-    <string name="student_records_header">Student Breakdown</string>
-    <string name="btn_export_csv">Export to Excel (.csv)</string>
-    <string name="toast_export_saved">Saved: %1$s</string>
-    <string name="dialog_export_complete_title">Export Complete</string>
-    <string name="dialog_export_complete_message">File: %1$s\nLocation: %2$s</string>
-    <string name="dialog_export_failed_title">Export Failed</string>
-    <string name="error_export_failed">Unable to export CSV file.</string>
-    <string name="toast_no_students_export">No students to export</string>
+    <string name="student_records_header">Students List</string>
 
     <string name="action_add">Add</string>
     <string name="action_cancel">Cancel</string>
@@ -116,7 +107,6 @@
     <string name="cd_student_avatar">Student avatar</string>
     <string name="cd_back">Go back</string>
     <string name="cd_add_student">Add student</string>
-    <string name="cd_export_csv">Export CSV</string>
     <string name="cd_import_excel">Import Excel or CSV</string>
     <string name="toast_import_success">Imported %1$d students</string>
     <string name="dialog_import_result_title">Import Complete</string>

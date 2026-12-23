@@ -4,18 +4,15 @@ import com.example.attendancesystem.model.AttendanceRecord;
 import com.example.attendancesystem.model.AttendanceSession;
 import com.example.attendancesystem.model.Student;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
-/**
- * In-memory singleton repository storing enrolled students (Years 1-3) and attendance sessions.
- */
 public class AttendanceRepository {
     private static AttendanceRepository instance;
 
@@ -24,7 +21,7 @@ public class AttendanceRepository {
     private long nextSessionId = 1;
 
     private AttendanceRepository() {
-        seedInitialData();
+        addDefaultData();
     }
 
     public static synchronized AttendanceRepository getInstance() {
@@ -34,61 +31,64 @@ public class AttendanceRepository {
         return instance;
     }
 
-    private void seedInitialData() {
+    private void addDefaultData() {
         String[] names = {
                 "Ahmed Hassan",
-                "Sara Mohamed",
+                "Youssef Tarek",
+                "Mariam Adel",
                 "Omar Khaled",
-                "Mariam Ali",
-                "Youssef Ibrahim",
-                "Nour Mahmoud",
-                "Layla Mostafa",
-                "Karim Adel",
-                "Hana Samir",
-                "Mohamed Tarek",
-                "Salma Fathy",
+                "Salma Mostafa",
+                "Karim Nabil",
+                "Nourhan Samir",
+                "Mahmoud Fathy",
+                "Hana Ibrahim",
+                "Ziad Mohamed",
+                "Laila Sherif",
                 "Abdulrahman Saeed"
         };
 
         for (int i = 0; i < names.length; i++) {
-            String id = String.format(Locale.US, "CS2023-%03d", i + 1);
-            int year = (i / 4) + 1; // 1-4 -> Year 1, 5-8 -> Year 2, 9-12 -> Year 3
+            String id = String.format(Locale.US, "CS2024-%03d", i + 1);
+            int year = (i / 4) + 1;
             students.add(new Student(id, names[i], year));
         }
 
         saveSession(
                 "Mobile Application Development",
                 "Section 1",
-                dateDaysAgo(4),
+                getDateBeforeDays(4),
                 "09:30 AM",
-                "Lab 3 - RecyclerView & Adapters",
-                buildSeedRecords(3, 8)
+                "Lab 3 - RecyclerView and Adapters",
+                createSampleRecords(new int[]{3, 8})
         );
 
         saveSession(
-                "Database Systems",
+                "Data Structures",
                 "Section 2",
-                dateDaysAgo(2),
+                getDateBeforeDays(2),
                 "11:15 AM",
-                "Midterm Review",
-                buildSeedRecords(1, 6, 10)
+                "Linked Lists and Stacks",
+                createSampleRecords(new int[]{1, 6, 10})
         );
     }
 
-    private List<AttendanceRecord> buildSeedRecords(int... absentIndices) {
-        Set<Integer> absentSet = new HashSet<>();
-        for (int index : absentIndices) {
-            absentSet.add(index);
-        }
-        List<AttendanceRecord> records = new ArrayList<>(students.size());
+    private List<AttendanceRecord> createSampleRecords(int[] absentIndexes) {
+        List<AttendanceRecord> records = new ArrayList<>();
         for (int i = 0; i < students.size(); i++) {
             Student s = students.get(i);
-            records.add(new AttendanceRecord(s.getId(), s.getName(), s.getYear(), !absentSet.contains(i)));
+            boolean isPresent = true;
+            for (int absentIndex : absentIndexes) {
+                if (i == absentIndex) {
+                    isPresent = false;
+                    break;
+                }
+            }
+            records.add(new AttendanceRecord(s.getId(), s.getName(), s.getYear(), isPresent));
         }
         return records;
     }
 
-    private static String dateDaysAgo(int daysAgo) {
+    private String getDateBeforeDays(int daysAgo) {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.DAY_OF_YEAR, -daysAgo);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -127,10 +127,6 @@ public class AttendanceRepository {
         return false;
     }
 
-    public synchronized boolean addStudent(String id, String name) {
-        return addStudent(id, name, 1);
-    }
-
     public synchronized boolean addStudent(String id, String name, int year) {
         if (id == null || name == null) {
             return false;
@@ -142,10 +138,6 @@ public class AttendanceRepository {
         }
         students.add(new Student(cleanId, cleanName, year));
         return true;
-    }
-
-    public synchronized boolean updateStudent(String originalId, String newId, String newName) {
-        return updateStudent(originalId, newId, newName, 1);
     }
 
     public synchronized boolean updateStudent(String originalId, String newId, String newName, int year) {
@@ -188,25 +180,6 @@ public class AttendanceRepository {
             String courseName,
             String section,
             String date,
-            List<AttendanceRecord> records
-    ) {
-        return saveSession(courseName, section, date, "", "", records);
-    }
-
-    public synchronized AttendanceSession saveSession(
-            String courseName,
-            String section,
-            String date,
-            String notes,
-            List<AttendanceRecord> records
-    ) {
-        return saveSession(courseName, section, date, "", notes, records);
-    }
-
-    public synchronized AttendanceSession saveSession(
-            String courseName,
-            String section,
-            String date,
             String time,
             String notes,
             List<AttendanceRecord> records
@@ -222,17 +195,6 @@ public class AttendanceRepository {
         );
         sessions.add(session);
         return session;
-    }
-
-    public synchronized AttendanceSession updateSession(
-            long id,
-            String courseName,
-            String section,
-            String date,
-            String notes,
-            List<AttendanceRecord> records
-    ) {
-        return updateSession(id, courseName, section, date, "", notes, records);
     }
 
     public synchronized AttendanceSession updateSession(
@@ -272,9 +234,6 @@ public class AttendanceRepository {
         return false;
     }
 
-    /**
-     * Returns recorded sessions ordered newest first.
-     */
     public synchronized List<AttendanceSession> getSessions() {
         List<AttendanceSession> copy = new ArrayList<>(sessions);
         Collections.reverse(copy);
@@ -301,10 +260,7 @@ public class AttendanceRepository {
         return sum / sessions.size();
     }
 
-    /**
-     * Returns attendance percentage (0..100) for the given student across all recorded sessions,
-     * or -1.0 if the student has not appeared in any session yet.
-     */
+    // ترجع -1 لو الطالب ملهوش أي جلسة مسجلة
     public synchronized double getStudentAttendanceRate(String studentId) {
         if (studentId == null) {
             return -1.0;
@@ -312,7 +268,8 @@ public class AttendanceRepository {
         int total = 0;
         int present = 0;
         for (AttendanceSession session : sessions) {
-            for (AttendanceRecord record : session.getRecords()) {
+            List<AttendanceRecord> records = session.getRecords();
+            for (AttendanceRecord record : records) {
                 if (record.getStudentId().equalsIgnoreCase(studentId)) {
                     total++;
                     if (record.isPresent()) {
@@ -325,5 +282,19 @@ public class AttendanceRepository {
             return -1.0;
         }
         return (present * 100.0) / total;
+    }
+
+    public static boolean isValidDate(String value) {
+        if (value == null || value.length() != 10) {
+            return false;
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        sdf.setLenient(false);
+        try {
+            Date parsed = sdf.parse(value);
+            return parsed != null && sdf.format(parsed).equals(value);
+        } catch (ParseException e) {
+            return false;
+        }
     }
 }

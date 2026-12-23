@@ -26,16 +26,12 @@ import com.example.attendancesystem.model.AttendanceSession;
 import com.example.attendancesystem.model.Student;
 import com.example.attendancesystem.util.DarkDialogHelper;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Activity for taking a new attendance session or editing an existing one.
- */
 public class TakeAttendanceActivity extends AppCompatActivity {
 
     public static final String EXTRA_COURSE_NAME = "courseName";
@@ -85,6 +81,7 @@ public class TakeAttendanceActivity extends AppCompatActivity {
 
         boolean[] initialStates = null;
 
+        // في وضع التعديل نستخدم بيانات الجلسة المحفوظة بدلاً من قائمة الطلاب الحالية
         if (isEditMode) {
             AttendanceSession existing = repository.getSessionById(editSessionId);
             if (existing == null) {
@@ -99,7 +96,7 @@ public class TakeAttendanceActivity extends AppCompatActivity {
             notes = existing.getNotes();
 
             List<AttendanceRecord> records = existing.getRecords();
-            students = new ArrayList<>(records.size());
+            students = new ArrayList<>();
             initialStates = new boolean[records.size()];
             for (int i = 0; i < records.size(); i++) {
                 AttendanceRecord r = records.get(i);
@@ -111,7 +108,11 @@ public class TakeAttendanceActivity extends AppCompatActivity {
             section = getIntent().getStringExtra(EXTRA_SECTION);
             date = getIntent().getStringExtra(EXTRA_DATE);
             String extraNotes = getIntent().getStringExtra(EXTRA_NOTES);
-            notes = extraNotes != null ? extraNotes : "";
+            if (extraNotes != null) {
+                notes = extraNotes;
+            } else {
+                notes = "";
+            }
 
             if (isBlank(courseName) || isBlank(section) || isBlank(date)) {
                 Toast.makeText(this, R.string.toast_missing_session_info, Toast.LENGTH_SHORT).show();
@@ -157,19 +158,38 @@ public class TakeAttendanceActivity extends AppCompatActivity {
             tvScreenTitle.setText(R.string.title_edit_attendance);
             btnSaveAttendance.setText(R.string.btn_update_attendance);
             btnEditSessionInfo.setVisibility(View.VISIBLE);
-            btnEditSessionInfo.setOnClickListener(v -> showEditSessionInfoDialog());
+            btnEditSessionInfo.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showEditSessionInfoDialog();
+                }
+            });
         } else {
             tvScreenTitle.setText(R.string.title_take_attendance);
             btnSaveAttendance.setText(R.string.btn_save_attendance);
             btnEditSessionInfo.setVisibility(View.GONE);
         }
 
-        btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
         updateHeaderSummary();
 
         RecyclerView rvStudents = findViewById(R.id.rvStudents);
         rvStudents.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new StudentAttendanceAdapter(students, initialStates, this::updateCounters);
+        adapter = new StudentAttendanceAdapter(
+                students,
+                initialStates,
+                new StudentAttendanceAdapter.OnAttendanceChangeListener() {
+                    @Override
+                    public void onAttendanceChanged(int present, int absent) {
+                        updateCounters(present, absent);
+                    }
+                }
+        );
         rvStudents.setAdapter(adapter);
 
         updateCounters(adapter.getPresentCount(), adapter.getAbsentCount());
@@ -189,19 +209,74 @@ public class TakeAttendanceActivity extends AppCompatActivity {
             }
         });
 
-        chipAll.setOnClickListener(v -> setFilterMode(StudentAttendanceAdapter.FilterMode.ALL));
-        chipPresent.setOnClickListener(v -> setFilterMode(StudentAttendanceAdapter.FilterMode.PRESENT));
-        chipAbsent.setOnClickListener(v -> setFilterMode(StudentAttendanceAdapter.FilterMode.ABSENT));
+        chipAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setFilterMode(StudentAttendanceAdapter.FilterMode.ALL);
+            }
+        });
+        chipPresent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setFilterMode(StudentAttendanceAdapter.FilterMode.PRESENT);
+            }
+        });
+        chipAbsent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setFilterMode(StudentAttendanceAdapter.FilterMode.ABSENT);
+            }
+        });
 
-        chipYearAll.setOnClickListener(v -> setYearFilter(0));
-        chipYear1.setOnClickListener(v -> setYearFilter(1));
-        chipYear2.setOnClickListener(v -> setYearFilter(2));
-        chipYear3.setOnClickListener(v -> setYearFilter(3));
+        chipYearAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setYearFilter(0);
+            }
+        });
+        chipYear1.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setYearFilter(1);
+            }
+        });
+        chipYear2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setYearFilter(2);
+            }
+        });
+        chipYear3.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setYearFilter(3);
+            }
+        });
 
-        btnMarkAllPresent.setOnClickListener(v -> adapter.setAll(true));
-        btnClearAll.setOnClickListener(v -> adapter.setAll(false));
-        btnInvertAll.setOnClickListener(v -> adapter.invertAll());
-        btnSaveAttendance.setOnClickListener(v -> confirmAndSaveAttendance());
+        btnMarkAllPresent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                adapter.setAll(true);
+            }
+        });
+        btnClearAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                adapter.setAll(false);
+            }
+        });
+        btnInvertAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                adapter.invertAll();
+            }
+        });
+        btnSaveAttendance.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmAndSaveAttendance();
+            }
+        });
     }
 
     private void updateHeaderSummary() {
@@ -252,7 +327,12 @@ public class TakeAttendanceActivity extends AppCompatActivity {
 
     private void updateCounters(int present, int absent) {
         int total = present + absent;
-        double rate = total == 0 ? 0.0 : (present * 100.0) / total;
+        double rate;
+        if (total == 0) {
+            rate = 0.0;
+        } else {
+            rate = (present * 100.0) / total;
+        }
         tvPresentCount.setText(String.valueOf(present));
         tvAbsentCount.setText(String.valueOf(absent));
         tvRateCount.setText(String.format(Locale.US, "%.0f%%", rate));
@@ -260,10 +340,10 @@ public class TakeAttendanceActivity extends AppCompatActivity {
 
     private void showEditSessionInfoDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_edit_session_info, null);
-        EditText etCourse = view.findViewById(R.id.etEditCourse);
-        EditText etSection = view.findViewById(R.id.etEditSection);
-        EditText etDate = view.findViewById(R.id.etEditDate);
-        EditText etNotes = view.findViewById(R.id.etEditNotes);
+        final EditText etCourse = view.findViewById(R.id.etEditCourse);
+        final EditText etSection = view.findViewById(R.id.etEditSection);
+        final EditText etDate = view.findViewById(R.id.etEditDate);
+        final EditText etNotes = view.findViewById(R.id.etEditNotes);
         Button btnCancel = view.findViewById(R.id.btnDialogCancel);
         Button btnSave = view.findViewById(R.id.btnDialogSave);
 
@@ -272,37 +352,45 @@ public class TakeAttendanceActivity extends AppCompatActivity {
         etDate.setText(date);
         etNotes.setText(notes);
 
-        AlertDialog dialog = DarkDialogHelper.createCustomDialog(this, view);
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnSave.setOnClickListener(v -> {
-            String newCourse = etCourse.getText().toString().trim();
-            String newSection = etSection.getText().toString().trim();
-            String newDate = etDate.getText().toString().trim();
-            String newNotes = etNotes.getText().toString().trim();
+        final AlertDialog dialog = DarkDialogHelper.createCustomDialog(this, view);
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String newCourse = etCourse.getText().toString().trim();
+                String newSection = etSection.getText().toString().trim();
+                String newDate = etDate.getText().toString().trim();
+                String newNotes = etNotes.getText().toString().trim();
 
-            if (newCourse.isEmpty()) {
-                etCourse.setError(getString(R.string.error_required));
-                etCourse.requestFocus();
-                return;
-            }
-            if (newSection.isEmpty()) {
-                etSection.setError(getString(R.string.error_required));
-                etSection.requestFocus();
-                return;
-            }
-            if (!isValidIsoDate(newDate)) {
-                etDate.setError(getString(R.string.error_invalid_date));
-                etDate.requestFocus();
-                return;
-            }
+                if (newCourse.isEmpty()) {
+                    etCourse.setError(getString(R.string.error_required));
+                    etCourse.requestFocus();
+                    return;
+                }
+                if (newSection.isEmpty()) {
+                    etSection.setError(getString(R.string.error_required));
+                    etSection.requestFocus();
+                    return;
+                }
+                if (!AttendanceRepository.isValidDate(newDate)) {
+                    etDate.setError(getString(R.string.error_invalid_date));
+                    etDate.requestFocus();
+                    return;
+                }
 
-            courseName = newCourse;
-            section = newSection;
-            date = newDate;
-            notes = newNotes;
-            updateHeaderSummary();
-            Toast.makeText(this, R.string.toast_session_info_updated, Toast.LENGTH_SHORT).show();
-            dialog.dismiss();
+                courseName = newCourse;
+                section = newSection;
+                date = newDate;
+                notes = newNotes;
+                updateHeaderSummary();
+                Toast.makeText(TakeAttendanceActivity.this, R.string.toast_session_info_updated, Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            }
         });
         dialog.show();
     }
@@ -312,10 +400,8 @@ public class TakeAttendanceActivity extends AppCompatActivity {
         int absent = adapter.getAbsentCount();
         int total = students.size();
 
-        String title = getString(isEditMode
-                ? R.string.dialog_update_attendance_title
-                : R.string.dialog_save_attendance_title);
-        String positive = getString(isEditMode ? R.string.action_update : R.string.action_save);
+        int titleRes = isEditMode ? R.string.dialog_update_attendance_title : R.string.dialog_save_attendance_title;
+        int posRes = isEditMode ? R.string.action_update : R.string.action_save;
         String message = getString(
                 R.string.dialog_save_attendance_message,
                 courseName,
@@ -328,18 +414,23 @@ public class TakeAttendanceActivity extends AppCompatActivity {
 
         DarkDialogHelper.showConfirm(
                 this,
-                title,
+                getString(titleRes),
                 message,
-                positive,
+                getString(posRes),
                 getString(R.string.action_cancel),
                 false,
-                this::saveSessionAndNavigate
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        saveSessionAndNavigate();
+                    }
+                }
         );
     }
 
     private void saveSessionAndNavigate() {
         boolean[] states = adapter.getStates();
-        List<AttendanceRecord> records = new ArrayList<>(students.size());
+        List<AttendanceRecord> records = new ArrayList<>();
         for (int i = 0; i < students.size(); i++) {
             Student student = students.get(i);
             records.add(new AttendanceRecord(student.getId(), student.getName(), student.getYear(), states[i]));
@@ -368,21 +459,7 @@ public class TakeAttendanceActivity extends AppCompatActivity {
         }
     }
 
-    private static boolean isValidIsoDate(String value) {
-        if (value == null || value.length() != 10) {
-            return false;
-        }
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        sdf.setLenient(false);
-        try {
-            Date parsed = sdf.parse(value);
-            return parsed != null && sdf.format(parsed).equals(value);
-        } catch (ParseException e) {
-            return false;
-        }
-    }
-
-    private static boolean isBlank(String value) {
+    private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
 }

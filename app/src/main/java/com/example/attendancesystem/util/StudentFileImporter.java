@@ -26,11 +26,7 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/**
- * Pure-Java importer that parses Excel (.xlsx) or CSV (.csv) files and adds students
- * to {@link AttendanceRepository} without external libraries.
- */
-public final class StudentFileImporter {
+public class StudentFileImporter {
 
     private static final int MAX_FILE_BYTES = 10 * 1024 * 1024;
     private static final Pattern STUDENT_ID_PATTERN =
@@ -80,6 +76,7 @@ public final class StudentFileImporter {
             throw new IOException("The selected file is empty.");
         }
 
+        // ملفات xlsx تبدأ بتوقيع ملفات ZIP (PK)
         boolean isZip = bytes.length >= 2 && bytes[0] == 0x50 && bytes[1] == 0x4B;
         boolean isXlsxName = fileName.toLowerCase(Locale.US).endsWith(".xlsx");
 
@@ -123,16 +120,28 @@ public final class StudentFileImporter {
                 for (int c = 0; c < first.length; c++) {
                     String h = cleanCell(first[c]).toLowerCase(Locale.US);
                     if (h.contains("id") || h.contains("code") || h.contains("كود")) {
-                        if (detectedId < 0) detectedId = c;
+                        if (detectedId < 0) {
+                            detectedId = c;
+                        }
                     } else if (h.contains("name") || h.contains("student") || h.contains("اسم")) {
-                        if (detectedName < 0) detectedName = c;
+                        if (detectedName < 0) {
+                            detectedName = c;
+                        }
                     } else if (h.contains("year") || h.contains("grade") || h.contains("level") || h.contains("سنة")) {
-                        if (detectedYear < 0) detectedYear = c;
+                        if (detectedYear < 0) {
+                            detectedYear = c;
+                        }
                     }
                 }
-                if (detectedId >= 0) idCol = detectedId;
-                if (detectedName >= 0) nameCol = detectedName;
-                if (detectedYear >= 0) yearCol = detectedYear;
+                if (detectedId >= 0) {
+                    idCol = detectedId;
+                }
+                if (detectedName >= 0) {
+                    nameCol = detectedName;
+                }
+                if (detectedYear >= 0) {
+                    yearCol = detectedYear;
+                }
                 startRow++;
             }
         }
@@ -151,11 +160,12 @@ public final class StudentFileImporter {
             String rawName = nameCol < row.length ? cleanCell(row[nameCol]) : "";
             String rawYear = yearCol < row.length ? cleanCell(row[yearCol]) : "";
 
+            // إزالة .0 في حالة حفظ الكود كرقم داخل الإكسيل
             if (rawId.endsWith(".0") && rawId.length() > 2) {
                 rawId = rawId.substring(0, rawId.length() - 2);
             }
 
-            // Smart swap if default columns were Name, ID instead of ID, Name
+            // تبديل العمودين تلقائياً لو كان الملف يبدأ بالاسم ثم الكود
             if (!STUDENT_ID_PATTERN.matcher(rawId).matches()
                     && STUDENT_ID_PATTERN.matcher(rawName).matches()
                     && rawId.length() >= 2) {
@@ -259,9 +269,12 @@ public final class StudentFileImporter {
         }
 
         try {
-            List<String> sharedStrings = sharedStringsBytes != null
-                    ? parseSharedStrings(sharedStringsBytes)
-                    : new ArrayList<>();
+            List<String> sharedStrings;
+            if (sharedStringsBytes != null) {
+                sharedStrings = parseSharedStrings(sharedStringsBytes);
+            } else {
+                sharedStrings = new ArrayList<>();
+            }
             return parseWorksheet(sheetBytes, sharedStrings);
         } catch (XmlPullParserException e) {
             throw new IOException("Unable to parse Excel XML content.", e);
@@ -349,9 +362,11 @@ public final class StudentFileImporter {
                     if ("s".equals(cellType)) {
                         try {
                             int idx = Integer.parseInt(raw.trim());
-                            resolved = (idx >= 0 && idx < sharedStrings.size())
-                                    ? sharedStrings.get(idx)
-                                    : "";
+                            if (idx >= 0 && idx < sharedStrings.size()) {
+                                resolved = sharedStrings.get(idx);
+                            } else {
+                                resolved = "";
+                            }
                         } catch (NumberFormatException ignored) {
                             resolved = "";
                         }
@@ -400,7 +415,10 @@ public final class StudentFileImporter {
                 break;
             }
         }
-        return hasLetter ? (col - 1) : fallback;
+        if (hasLetter) {
+            return col - 1;
+        }
+        return fallback;
     }
 
     private static List<String[]> parseCsv(byte[] bytes) {
@@ -458,7 +476,12 @@ public final class StudentFileImporter {
 
     private static char detectDelimiter(String text) {
         int lineEnd = text.indexOf('\n');
-        String firstLine = lineEnd >= 0 ? text.substring(0, lineEnd) : text;
+        String firstLine;
+        if (lineEnd >= 0) {
+            firstLine = text.substring(0, lineEnd);
+        } else {
+            firstLine = text;
+        }
         if (firstLine.contains(";") && !firstLine.contains(",")) {
             return ';';
         }
@@ -506,9 +529,12 @@ public final class StudentFileImporter {
                     }
                 }
             }
-        } catch (Exception ignored) {
+        } catch (RuntimeException ignored) {
         }
         String last = uri.getLastPathSegment();
-        return last != null ? last : "students_import";
+        if (last != null) {
+            return last;
+        }
+        return "students_import";
     }
 }

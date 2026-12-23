@@ -23,9 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Displays recorded attendance sessions with live search, edit/delete actions, and bottom nav.
- */
 public class HistoryActivity extends AppCompatActivity {
 
     private AttendanceRepository repository;
@@ -48,26 +45,29 @@ public class HistoryActivity extends AppCompatActivity {
 
         rvHistory.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new HistoryAdapter(repository.getSessions(), new HistoryAdapter.OnSessionActionListener() {
-            @Override
-            public void onSessionClick(AttendanceSession session) {
-                Intent intent = new Intent(HistoryActivity.this, SessionDetailsActivity.class);
-                intent.putExtra(SessionDetailsActivity.EXTRA_SESSION_ID, session.getId());
-                startActivity(intent);
-            }
+        adapter = new HistoryAdapter(
+                repository.getSessions(),
+                new HistoryAdapter.OnSessionActionListener() {
+                    @Override
+                    public void onSessionClick(AttendanceSession session) {
+                        Intent intent = new Intent(HistoryActivity.this, SessionDetailsActivity.class);
+                        intent.putExtra(SessionDetailsActivity.EXTRA_SESSION_ID, session.getId());
+                        startActivity(intent);
+                    }
 
-            @Override
-            public void onEditSession(AttendanceSession session) {
-                Intent intent = new Intent(HistoryActivity.this, TakeAttendanceActivity.class);
-                intent.putExtra(TakeAttendanceActivity.EXTRA_EDIT_SESSION_ID, session.getId());
-                startActivity(intent);
-            }
+                    @Override
+                    public void onEditSession(AttendanceSession session) {
+                        Intent intent = new Intent(HistoryActivity.this, TakeAttendanceActivity.class);
+                        intent.putExtra(TakeAttendanceActivity.EXTRA_EDIT_SESSION_ID, session.getId());
+                        startActivity(intent);
+                    }
 
-            @Override
-            public void onDeleteSession(AttendanceSession session) {
-                confirmDeleteSession(session);
-            }
-        });
+                    @Override
+                    public void onDeleteSession(AttendanceSession session) {
+                        confirmDeleteSession(session);
+                    }
+                }
+        );
         rvHistory.setAdapter(adapter);
 
         etSearchSessions.addTextChangedListener(new TextWatcher() {
@@ -112,12 +112,16 @@ public class HistoryActivity extends AppCompatActivity {
         }
 
         adapter.updateData(filtered);
-        boolean empty = filtered.isEmpty();
-        rvHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
-        layoutEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (filtered.isEmpty()) {
+            rvHistory.setVisibility(View.GONE);
+            layoutEmpty.setVisibility(View.VISIBLE);
+        } else {
+            rvHistory.setVisibility(View.VISIBLE);
+            layoutEmpty.setVisibility(View.GONE);
+        }
     }
 
-    private void confirmDeleteSession(AttendanceSession session) {
+    private void confirmDeleteSession(final AttendanceSession session) {
         DarkDialogHelper.showConfirm(
                 this,
                 getString(R.string.dialog_delete_session_title),
@@ -130,10 +134,13 @@ public class HistoryActivity extends AppCompatActivity {
                 getString(R.string.action_delete),
                 getString(R.string.action_cancel),
                 true,
-                () -> {
-                    if (repository.deleteSession(session.getId())) {
-                        refreshHistory();
-                        Toast.makeText(this, R.string.toast_session_deleted, Toast.LENGTH_SHORT).show();
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (repository.deleteSession(session.getId())) {
+                            refreshHistory();
+                            Toast.makeText(HistoryActivity.this, R.string.toast_session_deleted, Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
         );

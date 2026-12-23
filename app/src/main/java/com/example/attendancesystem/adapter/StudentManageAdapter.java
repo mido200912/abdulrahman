@@ -19,9 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * RecyclerView adapter for managing students with attendance rate badges and edit/delete actions.
- */
 public class StudentManageAdapter extends RecyclerView.Adapter<StudentManageAdapter.ViewHolder> {
 
     public interface OnStudentActionListener {
@@ -63,7 +60,7 @@ public class StudentManageAdapter extends RecyclerView.Adapter<StudentManageAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Student student = students.get(position);
+        final Student student = students.get(position);
         Context context = holder.itemView.getContext();
 
         holder.tvStudentName.setText(student.getName());
@@ -89,15 +86,21 @@ public class StudentManageAdapter extends RecyclerView.Adapter<StudentManageAdap
             }
         }
 
-        holder.btnEditStudent.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onEditStudent(student);
+        holder.btnEditStudent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    listener.onEditStudent(student);
+                }
             }
         });
 
-        holder.btnDeleteStudent.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onDeleteStudent(student);
+        holder.btnDeleteStudent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    listener.onDeleteStudent(student);
+                }
             }
         });
     }

@@ -19,10 +19,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Configures the persistent bottom navigation bar across top-level Activities.
- */
-public final class BottomNavHelper {
+public class BottomNavHelper {
 
     public enum Tab {
         HOME,
@@ -34,7 +31,7 @@ public final class BottomNavHelper {
     private BottomNavHelper() {
     }
 
-    public static void setup(Activity activity, Tab activeTab) {
+    public static void setup(final Activity activity, final Tab activeTab) {
         View navHome = activity.findViewById(R.id.navHome);
         View navAttend = activity.findViewById(R.id.navAttend);
         View navStudents = activity.findViewById(R.id.navStudents);
@@ -49,46 +46,58 @@ public final class BottomNavHelper {
         styleTab(activity, navStudents, R.id.ivNavStudents, R.id.tvNavStudents, activeTab == Tab.STUDENTS);
         styleTab(activity, navHistory, R.id.ivNavHistory, R.id.tvNavHistory, activeTab == Tab.HISTORY);
 
-        navHome.setOnClickListener(v -> {
-            if (activeTab == Tab.HOME) {
-                return;
+        navHome.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (activeTab == Tab.HOME) {
+                    return;
+                }
+                Intent intent = new Intent(activity, MainActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                activity.startActivity(intent);
+                activity.overridePendingTransition(0, 0);
             }
-            Intent intent = new Intent(activity, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            activity.startActivity(intent);
-            activity.overridePendingTransition(0, 0);
         });
 
-        navAttend.setOnClickListener(v -> {
-            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-            Intent intent = new Intent(activity, TakeAttendanceActivity.class);
-            intent.putExtra(TakeAttendanceActivity.EXTRA_COURSE_NAME,
-                    activity.getString(R.string.quick_session_course));
-            intent.putExtra(TakeAttendanceActivity.EXTRA_SECTION,
-                    activity.getString(R.string.quick_session_section));
-            intent.putExtra(TakeAttendanceActivity.EXTRA_DATE, today);
-            intent.putExtra(TakeAttendanceActivity.EXTRA_NOTES, "");
-            activity.startActivity(intent);
+        navAttend.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                Intent intent = new Intent(activity, TakeAttendanceActivity.class);
+                intent.putExtra(TakeAttendanceActivity.EXTRA_COURSE_NAME,
+                        activity.getString(R.string.quick_session_course));
+                intent.putExtra(TakeAttendanceActivity.EXTRA_SECTION,
+                        activity.getString(R.string.quick_session_section));
+                intent.putExtra(TakeAttendanceActivity.EXTRA_DATE, today);
+                intent.putExtra(TakeAttendanceActivity.EXTRA_NOTES, "");
+                activity.startActivity(intent);
+            }
         });
 
-        navStudents.setOnClickListener(v -> {
-            if (activeTab == Tab.STUDENTS) {
-                return;
+        navStudents.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (activeTab == Tab.STUDENTS) {
+                    return;
+                }
+                Intent intent = new Intent(activity, ManageStudentsActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                activity.startActivity(intent);
+                activity.overridePendingTransition(0, 0);
             }
-            Intent intent = new Intent(activity, ManageStudentsActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            activity.startActivity(intent);
-            activity.overridePendingTransition(0, 0);
         });
 
-        navHistory.setOnClickListener(v -> {
-            if (activeTab == Tab.HISTORY) {
-                return;
+        navHistory.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (activeTab == Tab.HISTORY) {
+                    return;
+                }
+                Intent intent = new Intent(activity, HistoryActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                activity.startActivity(intent);
+                activity.overridePendingTransition(0, 0);
             }
-            Intent intent = new Intent(activity, HistoryActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            activity.startActivity(intent);
-            activity.overridePendingTransition(0, 0);
         });
     }
 

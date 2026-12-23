@@ -1,12 +1,8 @@
 package com.example.attendancesystem.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-/**
- * Represents a recorded attendance session for a course, section, date, time, and optional notes.
- */
 public class AttendanceSession {
     private final long id;
     private final String courseName;
@@ -15,27 +11,6 @@ public class AttendanceSession {
     private final String time;
     private final String notes;
     private final List<AttendanceRecord> records;
-
-    public AttendanceSession(
-            long id,
-            String courseName,
-            String section,
-            String date,
-            List<AttendanceRecord> records
-    ) {
-        this(id, courseName, section, date, "", "", records);
-    }
-
-    public AttendanceSession(
-            long id,
-            String courseName,
-            String section,
-            String date,
-            String notes,
-            List<AttendanceRecord> records
-    ) {
-        this(id, courseName, section, date, "", notes, records);
-    }
 
     public AttendanceSession(
             long id,
@@ -52,7 +27,8 @@ public class AttendanceSession {
         this.date = date;
         this.time = time != null ? time.trim() : "";
         this.notes = notes != null ? notes.trim() : "";
-        this.records = Collections.unmodifiableList(new ArrayList<>(records));
+        // نحتفظ بنسخة من القائمة حتى لا تتغير بيانات الجلسة من الخارج
+        this.records = new ArrayList<>(records);
     }
 
     public long getId() {
@@ -80,7 +56,7 @@ public class AttendanceSession {
     }
 
     public List<AttendanceRecord> getRecords() {
-        return records;
+        return new ArrayList<>(records);
     }
 
     public int getPresentCount() {

@@ -16,16 +16,10 @@ import com.example.attendancesystem.adapter.StudentAttendanceAdapter;
 import com.example.attendancesystem.data.AttendanceRepository;
 import com.example.attendancesystem.model.AttendanceRecord;
 import com.example.attendancesystem.model.AttendanceSession;
-import com.example.attendancesystem.util.CsvExporter;
 import com.example.attendancesystem.util.DarkDialogHelper;
-import com.google.android.material.button.MaterialButton;
 
-import java.io.IOException;
 import java.util.Locale;
 
-/**
- * Displays complete summary, filterable student breakdown, edit/delete actions, and CSV export.
- */
 public class SessionDetailsActivity extends AppCompatActivity {
 
     public static final String EXTRA_SESSION_ID = "sessionId";
@@ -67,25 +61,51 @@ public class SessionDetailsActivity extends AppCompatActivity {
         chipPresent = findViewById(R.id.chipPresent);
         chipAbsent = findViewById(R.id.chipAbsent);
         studentListContainer = findViewById(R.id.studentListContainer);
-        MaterialButton btnExportCsv = findViewById(R.id.btnExportCsv);
 
-        btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-
-        btnEditSession.setOnClickListener(v -> {
-            if (session == null) {
-                return;
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                getOnBackPressedDispatcher().onBackPressed();
             }
-            Intent intent = new Intent(this, TakeAttendanceActivity.class);
-            intent.putExtra(TakeAttendanceActivity.EXTRA_EDIT_SESSION_ID, session.getId());
-            startActivity(intent);
         });
 
-        btnDeleteSession.setOnClickListener(v -> confirmDeleteSession());
-        btnExportCsv.setOnClickListener(v -> exportSessionCsv());
+        btnEditSession.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (session == null) {
+                    return;
+                }
+                Intent intent = new Intent(SessionDetailsActivity.this, TakeAttendanceActivity.class);
+                intent.putExtra(TakeAttendanceActivity.EXTRA_EDIT_SESSION_ID, session.getId());
+                startActivity(intent);
+            }
+        });
 
-        chipAll.setOnClickListener(v -> setFilterMode(StudentAttendanceAdapter.FilterMode.ALL));
-        chipPresent.setOnClickListener(v -> setFilterMode(StudentAttendanceAdapter.FilterMode.PRESENT));
-        chipAbsent.setOnClickListener(v -> setFilterMode(StudentAttendanceAdapter.FilterMode.ABSENT));
+        btnDeleteSession.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmDeleteSession();
+            }
+        });
+
+        chipAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setFilterMode(StudentAttendanceAdapter.FilterMode.ALL);
+            }
+        });
+        chipPresent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setFilterMode(StudentAttendanceAdapter.FilterMode.PRESENT);
+            }
+        });
+        chipAbsent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setFilterMode(StudentAttendanceAdapter.FilterMode.ABSENT);
+            }
+        });
 
         loadAndBindSession();
     }
@@ -134,12 +154,10 @@ public class SessionDetailsActivity extends AppCompatActivity {
 
         double pct = session.getAttendancePercentage();
         tvPercentage.setText(String.format(Locale.US, "%.1f%%", pct));
-        tvPercentage.setTextColor(ContextCompat.getColor(
-                this,
-                pct >= 75.0 ? R.color.present_text : R.color.absent_text
-        ));
+        int colorRes = pct >= 75.0 ? R.color.present_text : R.color.absent_text;
+        tvPercentage.setTextColor(ContextCompat.getColor(this, colorRes));
 
-        populateStudentRows();
+        renderStudentList();
     }
 
     private void setFilterMode(StudentAttendanceAdapter.FilterMode mode) {
@@ -147,7 +165,7 @@ public class SessionDetailsActivity extends AppCompatActivity {
         styleChip(chipAll, mode == StudentAttendanceAdapter.FilterMode.ALL);
         styleChip(chipPresent, mode == StudentAttendanceAdapter.FilterMode.PRESENT);
         styleChip(chipAbsent, mode == StudentAttendanceAdapter.FilterMode.ABSENT);
-        populateStudentRows();
+        renderStudentList();
     }
 
     private void styleChip(TextView chip, boolean active) {
@@ -160,7 +178,7 @@ public class SessionDetailsActivity extends AppCompatActivity {
         }
     }
 
-    private void populateStudentRows() {
+    private void renderStudentList() {
         if (session == null) {
             return;
         }
@@ -215,52 +233,15 @@ public class SessionDetailsActivity extends AppCompatActivity {
                 getString(R.string.action_delete),
                 getString(R.string.action_cancel),
                 true,
-                () -> {
-                    if (repository.deleteSession(session.getId())) {
-                        Toast.makeText(this, R.string.toast_session_deleted, Toast.LENGTH_SHORT).show();
-                        finish();
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (repository.deleteSession(session.getId())) {
+                            Toast.makeText(SessionDetailsActivity.this, R.string.toast_session_deleted, Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
                     }
                 }
         );
-    }
-
-    private void exportSessionCsv() {
-        if (session == null) {
-            return;
-        }
-        try {
-            CsvExporter.ExportResult result = CsvExporter.export(this, session);
-            Toast.makeText(
-                    this,
-                    getString(R.string.toast_export_saved, result.getFileName()),
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            DarkDialogHelper.showConfirm(
-                    this,
-                    getString(R.string.dialog_export_complete_title),
-                    getString(
-                            R.string.dialog_export_complete_message,
-                            result.getFileName(),
-                            result.getLocation()
-                    ),
-                    getString(R.string.action_ok),
-                    null,
-                    false,
-                    null
-            );
-        } catch (IOException e) {
-            String errorText = e.getMessage() != null ? e.getMessage() : getString(R.string.error_export_failed);
-            Toast.makeText(this, errorText, Toast.LENGTH_LONG).show();
-            DarkDialogHelper.showConfirm(
-                    this,
-                    getString(R.string.dialog_export_failed_title),
-                    errorText,
-                    getString(R.string.action_ok),
-                    null,
-                    true,
-                    null
-            );
-        }
     }
 }

@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Management System - Project Presentation</title>
+  <style>
+    :root {
+      --bg-app: #0B0D10;
+      --bg-card: #14181F;
+      --bg-elevated: #1B202A;
+      --border: #232934;
+      --border-light: #2E3748;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #FFFFFF;
+      --accent-text: #0B0D10;
+      --present-text: #34D399;
+      --present-bg: #14332A;
+      --present-border: #1F4D3E;
+      --absent-text: #F87171;
+      --absent-bg: #36191D;
+      --absent-border: #52252B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: var(--bg-card);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #FFFFFF;
+      width: 8.33%;
+      transition: width 0.18s ease;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 36px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #0B0D10;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slide-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .icon-btn-white {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .icon-btn-white:hover {
+      background: #E2E8F0;
+      border-color: #E2E8F0;
+    }
+
+    /* Slide Viewport */
+    .deck {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 56px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .slide-inner {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Print-only slide chrome (hidden on screen, shown in PDF) */
+    .print-chrome {
+      display: none;
+    }
+
+    /* Typography */
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.3vw, 50px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 2.8vw, 33px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 780px;
+      margin-bottom: 22px;
+    }
+
+    /* Cards & Grids */
+    .grid-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .grid-split {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-primary);
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .pill-present {
+      color: var(--present-text);
+      background: var(--present-bg);
+      border-color: var(--present-border);
+    }
+
+    .pill-absent {
+      color: var(--absent-text);
+      background: var(--absent-bg);
+      border-color: var(--absent-border);
+    }
+
+    .pill-white {
+      color: var(--accent-text);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text-primary);
+    }
+
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: #090B0E;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: #E2E8F0;
+      overflow-x: auto;
+    }
+
+    /* Realistic Android Phone Mockup */
+    .phone-frame {
+      width: 286px;
+      margin: 0 auto;
+      background: #0B0D10;
+      border: 2px solid #2D3545;
+      border-radius: 28px;
+      padding: 12px;
+    }
+
+    .phone-notch {
+      width: 72px;
+      height: 5px;
+      background: #232934;
+      border-radius: 99px;
+      margin: 2px auto 12px;
+    }
+
+    .phone-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .m-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .m-card {
+      background: #14181F;
+      border: 1px solid #232934;
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+
+    .m-input {
+      background: #1B202A;
+      border: 1px solid #232934;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+
+    .m-btn-white {
+      background: #FFFFFF;
+      color: #0B0D10;
+      border-radius: 9px;
+      padding: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .m-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #14181F;
+      border-top: 1px solid #232934;
+      border-radius: 10px;
+      padding: 5px;
+      margin-top: 4px;
+      font-size: 9px;
+      text-align: center;
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    .m-nav-active {
+      background: #222936;
+      color: #FFFFFF;
+      border-radius: 7px;
+      padding: 4px 2px;
+      font-weight: 700;
+    }
+
+    .m-nav-item {
+      padding: 4px 2px;
+    }
+
+    .m-chip-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .m-chip {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 99px;
+      background: #1B202A;
+      border: 1px solid #232934;
+      color: #94A3B8;
+    }
+
+    .m-chip-active {
+      background: #FFFFFF;
+      color: #0B0D10;
+      border-color: #FFFFFF;
+    }
+
+    /* Swatches */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .swatch-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    /* Flow Diagram */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flow-node {
+      flex: 1;
+      min-width: 155px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .flow-arrow {
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Pipeline Steps */
+    .pipe-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .pipe-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    td { color: var(--text-secondary); }
+
+    /* Footer Controls */
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 36px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      z-index: 10;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border-light);
+      border: none;
+      cursor: pointer;
+      transition: width 0.2s, background-color 0.2s;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--accent);
+    }
+
+    .nav-btns { display: flex; gap: 10px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled, .btn-secondary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @media screen and (max-width: 960px) {
+      .slide { padding: 20px; }
+      .grid-hero, .grid-split, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .topbar, .footer-nav { padding: 12px 18px; }
+      .flow-arrow { display: none; }
+    }
+
+    /* EXACT WIDESCREEN DARK PDF EXPORT */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background-color: #0B0D10 !important;
+        background-image: none !important;
+        color: #F8FAFC !important;
+      }
+
+      .progress-track, .topbar, .footer-nav {
+        display: none !important;
+      }
+
+      .deck {
+        display: block !important;
+        position: static !important;
+        width: 1280px !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        min-height: 720px !important;
+        max-height: 720px !important;
+        margin: 0 !important;
+        padding: 36px 56px 52px !important;
+        box-sizing: border-box !important;
+        background-color: #0B0D10 !important;
+        background-image: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        break-inside: avoid !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .slide-inner {
+        max-width: 1168px !important;
+        width: 100% !important;
+      }
+
+      .grid-hero { grid-template-columns: 1.35fr 0.9fr !important; gap: 28px !important; align-items: center !important; }
+      .grid-split { grid-template-columns: 1.25fr 0.85fr !important; gap: 24px !important; align-items: center !important; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+      .flow-arrow { display: inline-block !important; }
+
+      .print-chrome {
+        display: flex !important;
+        position: absolute;
+        left: 56px;
+        right: 56px;
+        bottom: 18px;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #64748B;
+        border-top: 1px solid #232934;
+        padding-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF">
+          <path d="M19,3h-4.18C14.4,1.84 13.3,1 12,1c-1.3,0 -2.4,0.84 -2.82,2H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM12,3c0.55,0 1,0.45 1,1s-0.45,1 -1,1 -1,-0.45 -1,-1 0.45,-1 1,-1zM10.5,17l-3.5,-3.5 1.41,-1.41L10.5,14.17l5.09,-5.09L17,10.5 10.5,17z"/>
+        </svg>
+      </div>
+      <span>ATTENDANCE MANAGEMENT SYSTEM</span>
+    </div>
+    <div class="topbar-right">
+      <span class="slide-counter" id="slideCounter">01 / 12</span>
+      <button class="icon-btn" id="btnFullscreen" title="Fullscreen (F)">Fullscreen</button>
+      <button class="icon-btn icon-btn-white" onclick="window.print()" title="Export Exact Dark PDF">Export PDF</button>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: HERO COVER -->
+    <section class="slide active" data-num="01 / 12">
+      <div class="slide-inner grid-hero">
+        <div>
+          <span class="kicker">Native Android Application • Java 17 + XML</span>
+          <h1>Attendance<br/>Management System</h1>
+          <p class="subtitle">
+            A minimalist, offline-ready Android solution for classroom attendance tracking, Year 1-3 student management, live lecture clocking, and native Excel (<code>.xlsx</code> / <code>.csv</code>) student import.
+          </p>
+
+          <div class="grid-4" style="margin-bottom: 18px;">
+            <div class="card" style="padding: 14px;">
+              <div class="kpi-value" style="font-size: 24px;">5</div>
+              <div class="kpi-label">Activities</div>
+            </div>
+            <div class="card" style="padding: 14px;">
+              <div class="kpi-value" style="font-size: 24px;">Java 17</div>
+              <div class="kpi-label">Pure Java</div>
+            </div>
+            <div class="card" style="padding: 14px;">
+              <div class="kpi-value" style="font-size: 24px; color: var(--present-text);">24-34</div>
+              <div class="kpi-label">API Levels</div>
+            </div>
+            <div class="card" style="padding: 14px;">
+              <div class="kpi-value" style="font-size: 24px;">0</div>
+              <div class="kpi-label">3rd-Party Libs</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 7px; flex-wrap: wrap;">
+            <span class="pill pill-white">Dark Slate UI</span>
+            <span class="pill">Bottom Navigation</span>
+            <span class="pill">Year 1 / 2 / 3</span>
+            <span class="pill">Live Clock</span>
+            <span class="pill pill-present">XLSX/CSV Import</span>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="m-header">
+              <span>Attendance</span>
+              <span class="pill pill-present" style="font-size: 9px; padding: 2px 7px;">v1.0</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+              <div class="m-card" style="text-align: center;">
+                <div style="font-size: 15px; font-weight: 800;">12</div>
+                <div style="font-size: 8px; color: #64748B;">STUDENTS</div>
+              </div>
+              <div class="m-card" style="text-align: center;">
+                <div style="font-size: 15px; font-weight: 800;">2</div>
+                <div style="font-size: 8px; color: #64748B;">SESSIONS</div>
+              </div>
+              <div class="m-card" style="text-align: center;">
+                <div style="font-size: 15px; font-weight: 800; color: #34D399;">79%</div>
+                <div style="font-size: 8px; color: #64748B;">AVG RATE</div>
+              </div>
+            </div>
+            <div class="m-card">
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 4px;">Start New Session</div>
+              <div class="m-input">Mobile App Development</div>
+              <div class="m-input">Section 1</div>
+              <div class="m-input">2026-12-18</div>
+              <div class="m-btn-white">Start Attendance Session</div>
+            </div>
+            <div class="m-bottom-nav">
+              <div class="m-nav-active">Home</div>
+              <div class="m-nav-item">Attend</div>
+              <div class="m-nav-item">Students</div>
+              <div class="m-nav-item">History</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 01 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM & OBJECTIVES -->
+    <section class="slide" data-num="02 / 12">
+      <div class="slide-inner">
+        <span class="kicker">01 • Project Overview</span>
+        <h2>Problem Statement &amp; Core Objectives</h2>
+        <p class="subtitle">Replacing slow paper roll-calls and cloud-locked apps with a fast, offline-first academic attendance workflow.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Classroom Challenges Solved</div>
+            <ul class="clean">
+              <li>Manual attendance sheets waste lecture time and introduce calculation errors.</li>
+              <li>Difficulty managing students across different cohorts (<strong>Year 1</strong>, <strong>Year 2</strong>, <strong>Year 3</strong>).</li>
+              <li>Re-typing dozens of student IDs manually instead of importing existing Excel sheets.</li>
+              <li>Lack of instant attendance percentages and clean Excel-ready session reports.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Engineering &amp; Design Goals</div>
+            <ul class="clean">
+              <li>100% native <strong>Java 17 + XML</strong> project using only official <strong>AndroidX</strong> libraries.</li>
+              <li>Clean <strong>5-Activity Architecture</strong> connected via <code>Explicit Intents</code> and <code>Intent extras</code>.</li>
+              <li>High-craft <strong>Dark Slate / Monochrome</strong> UI with a persistent Bottom Navigation Bar.</li>
+              <li>Zero external dependencies for database, networking, or Excel parsing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 02 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 3: TECH STACK & GRADLE -->
+    <section class="slide" data-num="03 / 12">
+      <div class="slide-inner">
+        <span class="kicker">02 • Build &amp; Environment</span>
+        <h2>Tech Stack &amp; Gradle Configuration</h2>
+        <p class="subtitle">Standard Android Studio Groovy DSL configuration, CLI-buildable and verified with 0 errors.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">SDK &amp; Toolchain Specifications</div>
+            <table>
+              <tr><th>Property</th><th>Configuration</th></tr>
+              <tr><td>Application ID</td><td><code>com.example.attendancesystem</code></td></tr>
+              <tr><td>Language</td><td>Java only (<code>JavaVersion.VERSION_17</code>)</td></tr>
+              <tr><td>Android Gradle Plugin</td><td><code>8.5.2</code></td></tr>
+              <tr><td>Gradle Wrapper</td><td><code>8.7</code> (Groovy DSL)</td></tr>
+              <tr><td>SDK Targets</td><td><code>minSdk 24</code> &bull; <code>compileSdk 34</code> &bull; <code>targetSdk 34</code></td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title">Strict Dependency Scope</div>
+            <ul class="clean" style="margin-bottom: 14px;">
+              <li><code>androidx.appcompat:appcompat:1.7.0</code></li>
+              <li><code>com.google.android.material:material:1.12.0</code></li>
+              <li><code>androidx.constraintlayout:constraintlayout:2.1.4</code></li>
+              <li><code>androidx.recyclerview:recyclerview:1.3.2</code></li>
+            </ul>
+            <div class="card-elevated">
+              <p style="font-size: 12.5px;">
+                <strong>Zero External Bloat:</strong> No Kotlin, no Room/SQLite, no Retrofit, no Apache POI, and zero storage permissions needed for OpenDocument import.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 03 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 4: ARCHITECTURE & NAVIGATION -->
+    <section class="slide" data-num="04 / 12">
+      <div class="slide-inner">
+        <span class="kicker">03 • Architecture &amp; Navigation</span>
+        <h2>5-Activity Flow &amp; Persistent Bottom Navigation</h2>
+        <p class="subtitle">Five focused <code>AppCompatActivity</code> screens connected via <code>Explicit Intents</code> and orchestrated by <code>BottomNavHelper</code>.</p>
+
+        <div class="flow-row" style="margin-bottom: 18px;">
+          <div class="flow-node">
+            <span class="pill pill-white" style="margin-bottom: 8px;">Tab 1 &bull; Home</span>
+            <div style="font-weight: 700; font-size: 14px;">MainActivity</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Summary Cards + Session Form</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-node">
+            <span class="pill" style="margin-bottom: 8px;">Tab 2 &bull; Attend</span>
+            <div style="font-weight: 700; font-size: 14px;">TakeAttendanceActivity</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Create / Edit + Live Clock</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-node">
+            <span class="pill" style="margin-bottom: 8px;">Tab 3 &bull; Students</span>
+            <div style="font-weight: 700; font-size: 14px;">ManageStudentsActivity</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">CRUD + Years + XLSX</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-node">
+            <span class="pill" style="margin-bottom: 8px;">Tab 4 &bull; History</span>
+            <div style="font-weight: 700; font-size: 14px;">HistoryActivity</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Search + Session Cards</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-node">
+            <span class="pill pill-present" style="margin-bottom: 8px;">Detail View</span>
+            <div style="font-weight: 700; font-size: 14px;">SessionDetailsActivity</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Breakdown &amp; Filter</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Smooth Tab Switching (<code>BottomNavHelper</code>)</div>
+            <ul class="clean">
+              <li>Uses <code>FLAG_ACTIVITY_CLEAR_TOP | FLAG_ACTIVITY_SINGLE_TOP</code> so switching tabs never stacks duplicate Activities.</li>
+              <li>Applies <code>overridePendingTransition(0, 0)</code> for instant, native tab transitions.</li>
+              <li>Active tab shows <code>#222936</code> pill + bold white icon/label; inactive tabs use <code>#64748B</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Explicit Intent Extras Contract</div>
+            <ul class="clean">
+              <li><code>EXTRA_COURSE_NAME</code>, <code>EXTRA_SECTION</code>, <code>EXTRA_DATE</code>, <code>EXTRA_NOTES</code> &rarr; Start Session.</li>
+              <li><code>EXTRA_EDIT_SESSION_ID</code> &rarr; Opens <code>TakeAttendanceActivity</code> in Edit Mode.</li>
+              <li><code>EXTRA_SESSION_ID</code> &rarr; Loads session details in <code>SessionDetailsActivity</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 04 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 5: DATA LAYER -->
+    <section class="slide" data-num="05 / 12">
+      <div class="slide-inner">
+        <span class="kicker">04 • Data Layer</span>
+        <h2>Models &amp; In-Memory Singleton Repository</h2>
+        <p class="subtitle">Thread-safe <code>AttendanceRepository</code> pre-seeded with 12 students across Year 1-3 and 2 past sessions.</p>
+
+        <div class="grid-3" style="margin-bottom: 16px;">
+          <div class="card">
+            <div class="card-title"><code>Student</code></div>
+            <ul class="clean">
+              <li><code>id</code> (String, unique case-insensitive)</li>
+              <li><code>name</code> (String, 2-50 characters)</li>
+              <li><code>year</code> (<code>1</code>, <code>2</code>, or <code>3</code>)</li>
+              <li><code>getYearLabel()</code> &rarr; <code>"Year X"</code></li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><code>AttendanceRecord</code></div>
+            <ul class="clean">
+              <li>Immutable snapshot per student</li>
+              <li>Stores <code>studentId</code>, <code>studentName</code>, <code>year</code>, <code>present</code></li>
+              <li>Protects history when roster changes later</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><code>AttendanceSession</code></div>
+            <ul class="clean">
+              <li><code>id</code>, <code>courseName</code>, <code>section</code>, <code>date</code></li>
+              <li><code>time</code> (e.g. <code>09:30 AM</code>) &amp; <code>notes</code></li>
+              <li>Unmodifiable <code>records</code> list + KPIs</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Pre-Populated Data &amp; Synchronized Operations</div>
+          <div class="grid-2" style="margin-top: 6px;">
+            <ul class="clean">
+              <li><strong>12 Seeded Students</strong> (<code>CS2024-001</code>..<code>012</code>): 4 in Year 1, 4 in Year 2, 4 in Year 3.</li>
+              <li><strong>2 Seeded Sessions:</strong> Mobile App Dev (10/12 Present) &amp; Data Structures (9/12 Present).</li>
+            </ul>
+            <ul class="clean">
+              <li><strong>Full CRUD:</strong> <code>addStudent</code>, <code>updateStudent</code>, <code>deleteStudent</code>, <code>saveSession</code>, <code>updateSession</code>, <code>deleteSession</code>.</li>
+              <li><strong>Analytics:</strong> <code>getAverageAttendanceRate()</code> &amp; <code>getStudentAttendanceRate(id)</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 05 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 6: DESIGN SYSTEM -->
+    <section class="slide" data-num="06 / 12">
+      <div class="slide-inner">
+        <span class="kicker">05 • Visual Identity</span>
+        <h2>Dark Slate / Monochrome Design System</h2>
+        <p class="subtitle">Minimalist obsidian theme with <code>NoActionBar</code>, custom XML drawables, vector icons, and dark rounded dialogs.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Color Palette (<code>colors.xml</code>)</div>
+            <div class="grid-2" style="gap: 10px; margin-top: 8px;">
+              <div class="swatch-row">
+                <div class="swatch-box" style="background: #0B0D10;"></div>
+                <div><div style="font-size: 12px; font-weight: 700;">Obsidian App</div><code>#0B0D10</code></div>
+              </div>
+              <div class="swatch-row">
+                <div class="swatch-box" style="background: #14181F;"></div>
+                <div><div style="font-size: 12px; font-weight: 700;">Slate Card</div><code>#14181F</code></div>
+              </div>
+              <div class="swatch-row">
+                <div class="swatch-box" style="background: #1B202A;"></div>
+                <div><div style="font-size: 12px; font-weight: 700;">Input Surface</div><code>#1B202A</code></div>
+              </div>
+              <div class="swatch-row">
+                <div class="swatch-box" style="background: #FFFFFF;"></div>
+                <div><div style="font-size: 12px; font-weight: 700;">Primary CTA</div><code>#FFFFFF</code></div>
+              </div>
+              <div class="swatch-row">
+                <div class="swatch-box" style="background: #14332A; border-color: #34D399;"></div>
+                <div><div style="font-size: 12px; font-weight: 700; color: #34D399;">Present Pill</div><code>#34D399</code></div>
+              </div>
+              <div class="swatch-row">
+                <div class="swatch-box" style="background: #36191D; border-color: #F87171;"></div>
+                <div><div style="font-size: 12px; font-weight: 700; color: #F87171;">Absent Pill</div><code>#F87171</code></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Custom Drawables &amp; Dark Dialogs</div>
+            <ul class="clean">
+              <li><code>bg_card.xml</code> (16dp radius, 1dp <code>#232934</code> stroke) &amp; <code>bg_input.xml</code> (focus-aware white border).</li>
+              <li><code>bg_btn_primary.xml</code>, <code>bg_btn_secondary.xml</code>, <code>bg_icon_btn.xml</code>, <code>bg_icon_btn_danger.xml</code>.</li>
+              <li>15+ crisp 24dp vector drawables (<code>ic_home</code>, <code>ic_attend</code>, <code>ic_students</code>, <code>ic_history</code>, <code>ic_upload</code>, <code>ic_edit</code>, <code>ic_delete</code>).</li>
+              <li><code>DarkDialogHelper</code> builds consistent rounded dark popups (<code>dialog_student_form</code>, <code>dialog_edit_session_info</code>, <code>dialog_confirm</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 06 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 7: MAIN & MANAGE STUDENTS -->
+    <section class="slide" data-num="07 / 12">
+      <div class="slide-inner grid-split">
+        <div>
+          <span class="kicker">06 • Screens 1 &amp; 2</span>
+          <h2>Dashboard &amp; Year-Grouped Students</h2>
+          <p class="subtitle">Clean dashboard launch paired with full Student CRUD organized into Year 1, Year 2, and Year 3.</p>
+
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="card-title">1. <code>MainActivity</code> - Home</div>
+            <ul class="clean">
+              <li>3-card Summary Row (<strong>Students</strong>, <strong>Sessions</strong>, <strong>Avg Rate %</strong>).</li>
+              <li>Session Setup card with non-lenient date validation (<code>yyyy-MM-dd</code>) &amp; <code>setError()</code> highlights.</li>
+              <li>Single primary button; navigation stays in the bottom bar.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. <code>ManageStudentsActivity</code> - Students</div>
+            <ul class="clean">
+              <li>Top-right actions: <strong>Import Excel/CSV</strong> and <strong>Add (+)</strong>.</li>
+              <li>Live search bar + <strong>Year filter chips</strong> (<code>All Years</code>, <code>Year 1</code>, <code>Year 2</code>, <code>Year 3</code>).</li>
+              <li>Cards display <code>ID &middot; Year X</code>, attendance % pill, and compact Edit/Delete buttons.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="m-header">
+              <span>Students <span class="pill" style="font-size: 9px; padding: 1px 6px;">12</span></span>
+              <span style="display: flex; gap: 4px;">
+                <span class="m-chip">&uarr;</span>
+                <span class="m-chip m-chip-active">+</span>
+              </span>
+            </div>
+            <div class="m-input" style="margin-top: 0;">Search by name or ID...</div>
+            <div class="m-chip-row">
+              <span class="m-chip">All Years</span>
+              <span class="m-chip m-chip-active">Year 1</span>
+              <span class="m-chip">Year 2</span>
+              <span class="m-chip">Year 3</span>
+            </div>
+            <div class="m-card" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 11px; font-weight: 700;">Ahmed Hassan</div>
+                <div style="font-size: 9px; color: #94A3B8;">CS2023-001 &middot; Year 1</div>
+              </div>
+              <span class="pill pill-present" style="font-size: 9px; padding: 2px 6px;">100%</span>
+            </div>
+            <div class="m-card" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 11px; font-weight: 700;">Mariam Ali</div>
+                <div style="font-size: 9px; color: #94A3B8;">CS2023-004 &middot; Year 1</div>
+              </div>
+              <span class="pill pill-absent" style="font-size: 9px; padding: 2px 6px;">50%</span>
+            </div>
+            <div class="m-bottom-nav">
+              <div class="m-nav-item">Home</div>
+              <div class="m-nav-item">Attend</div>
+              <div class="m-nav-active">Students</div>
+              <div class="m-nav-item">History</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 07 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 8: TAKE ATTENDANCE -->
+    <section class="slide" data-num="08 / 12">
+      <div class="slide-inner grid-split">
+        <div>
+          <span class="kicker">07 • Screen 3</span>
+          <h2>Live Attendance &amp; Edit Mode</h2>
+          <p class="subtitle">Real-time ticking clock, dual Status + Year filtering, bulk controls, and recycle-safe checkbox state management.</p>
+
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="card-title"><code>TakeAttendanceActivity</code> Features</div>
+            <ul class="clean">
+              <li><strong>Live Clock:</strong> <code>&lt;TextClock&gt;</code> ticking live in the header; exact timestamp saved with the session.</li>
+              <li><strong>Dual Filter Chips:</strong> <code>All / Present / Absent</code> + <code>All Years / Year 1 / 2 / 3</code> + Search.</li>
+              <li><strong>Bulk Actions:</strong> <code>All Present</code>, <code>Clear</code>, and <code>Invert</code> + Edit Info dialog in Edit Mode.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title">RecyclerView Recycling Guard</div>
+<pre>holder.checkBox.setOnCheckedChangeListener(null);
+holder.checkBox.setChecked(presentStates[masterIdx]);
+updateStatusBadge(holder.tvStatusBadge, isPresent);
+holder.checkBox.setOnCheckedChangeListener((btn, checked) -&gt; {
+    int pos = holder.getBindingAdapterPosition();
+    if (pos == RecyclerView.NO_POSITION) return;
+    presentStates[visibleIndices.get(pos)] = checked;
+});</pre>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="m-header">
+              <span>&larr; Take Attendance</span>
+              <span class="pill" style="font-size: 9px; padding: 2px 7px;">12:32:18 PM</span>
+            </div>
+            <div class="m-card">
+              <div style="font-size: 11px; font-weight: 700;">Mobile App Development</div>
+              <div style="font-size: 9px; color: #94A3B8; margin-bottom: 6px;">Section 1 | 2026-12-18</div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center;">
+                <div class="pill pill-present" style="justify-content: center; font-size: 10px;">9 Pres</div>
+                <div class="pill pill-absent" style="justify-content: center; font-size: 10px;">3 Abs</div>
+                <div class="pill" style="justify-content: center; font-size: 10px;">75%</div>
+              </div>
+            </div>
+            <div class="m-chip-row">
+              <span class="m-chip m-chip-active">All</span>
+              <span class="m-chip">Present</span>
+              <span class="m-chip">Absent</span>
+              <span class="m-chip">Year 1</span>
+            </div>
+            <div class="m-card" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 11px; font-weight: 700;">Sara Mohamed</div>
+                <div style="font-size: 9px; color: #94A3B8;">CS2023-002 &middot; Year 1</div>
+              </div>
+              <span class="pill pill-present" style="font-size: 9px; padding: 2px 6px;">Present &#10003;</span>
+            </div>
+            <div class="m-btn-white">Save Attendance</div>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 08 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 9: HISTORY & DETAILS -->
+    <section class="slide" data-num="09 / 12">
+      <div class="slide-inner grid-split">
+        <div>
+          <span class="kicker">08 • Screens 4 &amp; 5</span>
+          <h2>History &amp; Session Details</h2>
+          <p class="subtitle">Instant session search, inline Edit/Delete actions, and detailed per-student attendance breakdown.</p>
+
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="card-title">4. <code>HistoryActivity</code></div>
+            <ul class="clean">
+              <li>Displays reverse-chronological sessions with total count badge and live search across course, section, date, and notes.</li>
+              <li>Cards display <code>Section | Date | Time</code>, <code>X / Y Present</code> ratio, and semantic % pill (green &ge;75%, red &lt;75%).</li>
+              <li>Compact Edit &amp; Delete buttons with confirmation dialogs; card tap opens <code>SessionDetailsActivity</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title">5. <code>SessionDetailsActivity</code></div>
+            <ul class="clean">
+              <li>Hero summary card with large Attendance %, Present/Absent count pills, and optional Notes.</li>
+              <li>Segmented <code>All / Present / Absent</code> filter chips above the student breakdown list.</li>
+              <li>Reloads automatically in <code>onResume()</code> to reflect edits immediately.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="m-header">
+              <span>&larr; Session Details</span>
+              <span style="display: flex; gap: 4px;">
+                <span class="m-chip">Edit</span>
+                <span class="m-chip" style="color: #F87171;">Del</span>
+              </span>
+            </div>
+            <div class="m-card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-size: 11px; font-weight: 700;">Database Systems</div>
+                  <div style="font-size: 9px; color: #94A3B8;">Sec 2 | 2026-12-16 | 11:15 AM</div>
+                </div>
+                <div style="font-size: 16px; font-weight: 800; color: #34D399;">75.0%</div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px;">
+                <div class="pill pill-present" style="justify-content: center; font-size: 9.5px;">9 Present</div>
+                <div class="pill pill-absent" style="justify-content: center; font-size: 9.5px;">3 Absent</div>
+              </div>
+            </div>
+            <div class="m-chip-row">
+              <span class="m-chip m-chip-active">All</span>
+              <span class="m-chip">Present</span>
+              <span class="m-chip">Absent</span>
+            </div>
+            <div class="m-card" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10.5px; font-weight: 700;">Omar Khaled</div>
+                <div style="font-size: 8.5px; color: #94A3B8;">CS2024-004 &middot; Year 1</div>
+              </div>
+              <span class="pill pill-present" style="font-size: 8.5px; padding: 2px 6px;">Present</span>
+            </div>
+            <div class="m-card" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10.5px; font-weight: 700;">Salma Mostafa</div>
+                <div style="font-size: 8.5px; color: #94A3B8;">CS2024-005 &middot; Year 2</div>
+              </div>
+              <span class="pill pill-absent" style="font-size: 8.5px; padding: 2px 6px;">Absent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 09 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 10: EXCEL IMPORT & EXPORT -->
+    <section class="slide" data-num="10 / 12">
+      <div class="slide-inner">
+        <span class="kicker">09 • Import &amp; Code Quality</span>
+        <h2>Pure-Java Excel Import &amp; Clean Codebase</h2>
+        <p class="subtitle">Native spreadsheet import with zero Apache POI dependency, plus UTF-8 Arabic-documented Java code.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Import Students (<code>StudentFileImporter.java</code>)</div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+              <div class="pipe-step">
+                <div class="pipe-num">1</div>
+                <div><strong style="font-size: 12.5px;">System File Picker</strong><p style="font-size: 12px;"><code>OpenDocument</code> selects <code>.xlsx</code> or <code>.csv</code> with zero storage permissions.</p></div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-num">2</div>
+                <div><strong style="font-size: 12.5px;">Pure-Java XLSX &amp; CSV Parsing</strong><p style="font-size: 12px;">Detects ZIP magic bytes (<code>PK</code>); unpacks <code>sharedStrings.xml</code> &amp; <code>sheet1.xml</code> via <code>ZipInputStream</code> + <code>XmlPullParser</code>.</p></div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-num">3</div>
+                <div><strong style="font-size: 12.5px;">Smart Header &amp; Validation</strong><p style="font-size: 12px;">Maps <code>Student ID</code>, <code>Student Name</code>, <code>Year</code>; skips duplicate IDs and displays Added/Skipped/Invalid summary.</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Clean Code &amp; UTF-8 Arabic Comments</div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+              <div class="pipe-step">
+                <div class="pipe-num">1</div>
+                <div><strong style="font-size: 12.5px;">Simplified University Java</strong><p style="font-size: 12px;">Standard loops, clear <code>if-else</code> logic, and explicit <code>View.OnClickListener</code> classes across all 15 Java files.</p></div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-num">2</div>
+                <div><strong style="font-size: 12.5px;">UTF-8 Compilation Configured</strong><p style="font-size: 12px;">Explicit <code>options.encoding = 'UTF-8'</code> in <code>app/build.gradle</code> for reliable Windows/Linux builds.</p></div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-num">3</div>
+                <div><strong style="font-size: 12.5px;">Concise Arabic Documentation</strong><p style="font-size: 12px;">Clear, natural Arabic inline comments explaining every class, adapter, and key method.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 10 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 11: VERIFICATION CHECKLIST -->
+    <section class="slide" data-num="11 / 12">
+      <div class="slide-inner">
+        <span class="kicker">10 • Academic &amp; Engineering Compliance</span>
+        <h2>Required Android Concepts &amp; Verification</h2>
+        <p class="subtitle">All requested Android fundamentals, UI/UX refinements, and build checks verified.</p>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Requirement</th>
+                <th>Implementation in Project</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pure Java &amp; XML</td>
+                <td>15 Java classes across <code>model</code>, <code>data</code>, <code>adapter</code>, <code>util</code>, and 5 <code>Activities</code></td>
+                <td><span class="pill pill-present">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Layouts &amp; Widgets</td>
+                <td><code>ConstraintLayout</code>, <code>LinearLayout</code>, <code>ScrollView</code>, <code>TextView</code>, <code>EditText</code>, <code>ImageView</code>, <code>Button</code>, <code>CheckBox</code>, <code>TextClock</code></td>
+                <td><span class="pill pill-present">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Navigation &amp; Lists</td>
+                <td>5 Activities via <code>Explicit Intents</code> + <code>BottomNavHelper</code> + <code>RecyclerView</code> (3 custom Adapters)</td>
+                <td><span class="pill pill-present">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Validation &amp; Feedback</td>
+                <td><code>setError()</code> field errors, <code>Toast</code> notifications, and custom dark rounded <code>AlertDialog</code>s</td>
+                <td><span class="pill pill-present">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Manifest &amp; Build</td>
+                <td><code>minSdk 24</code>, <code>targetSdk 34</code>, all 5 Activities registered &amp; verified via <code>aapt.exe</code></td>
+                <td><span class="pill pill-present">Verified</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 11 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 12: BUILD & DEPLOYMENT -->
+    <section class="slide" data-num="12 / 12">
+      <div class="slide-inner">
+        <span class="kicker">11 • Deliverable &amp; Deployment</span>
+        <h2>Build Output &amp; Installation</h2>
+        <p class="subtitle">Compiled cleanly via <code>.\gradlew.bat assembleDebug --console=plain</code> with <code>BUILD SUCCESSFUL</code>.</p>
+
+        <div class="grid-2" style="margin-bottom: 18px;">
+          <div class="card">
+            <div class="card-title">Deliverable Artifacts</div>
+            <ul class="clean">
+              <li><strong>Debug APK:</strong> <code>app/build/outputs/apk/debug/app-debug.apk</code></li>
+              <li><strong>Root Package:</strong> <code>d:\Downloads\abdulrahman\AttendanceManager.apk</code></li>
+              <li><strong>Final APK Size:</strong> <code>6,046,087</code> bytes (~5.77 MB)</li>
+              <li><strong>Presentation:</strong> <code>AttendanceManager_Presentation.html</code> (16:9 Dark PDF ready)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Install on Android Device via ADB</div>
+<pre style="margin-top: 4px;"># Install / update APK over USB
+adb install -r AttendanceManager.apk
+
+# Launch MainActivity directly
+adb shell am start -n \
+  com.example.attendancesystem/.MainActivity</pre>
+            <p style="margin-top: 10px; font-size: 12.5px;">Or transfer <code>AttendanceManager.apk</code> to any Android 7.0+ phone and install directly.</p>
+          </div>
+        </div>
+
+        <div class="card-elevated" style="text-align: center; padding: 18px;">
+          <div style="font-size: 16px; font-weight: 800; color: var(--text-primary);">Ready for Review and Demo</div>
+          <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 5px;">
+            Navigate with Arrow Keys (&larr; / &rarr;) or Space &bull; Press <code>F</code> for Fullscreen &bull; Click <strong>Export PDF</strong> for 16:9 Dark Widescreen PDF
+          </div>
+        </div>
+      </div>
+      <div class="print-chrome"><span>ATTENDANCE MANAGEMENT SYSTEM</span><span>SLIDE 12 / 12</span></div>
+    </section>
+
+  </main>
+
+  <footer class="footer-nav">
+    <div class="dots" id="dots"></div>
+    <div class="nav-btns">
+      <button class="btn-secondary" id="btnPrev">Previous</button>
+      <button class="btn-primary" id="btnNext">Next Slide</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const dotsContainer = document.getElementById("dots");
+      const counter = document.getElementById("slideCounter");
+      const progressFill = document.getElementById("progressFill");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+
+      let current = 0;
+
+      slides.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.className = "dot" + (idx === 0 ? " active" : "");
+        dot.setAttribute("aria-label", "Go to slide " + (idx + 1));
+        dot.addEventListener("click", () => goTo(idx));
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsContainer.querySelectorAll(".dot"));
+
+      function goTo(index) {
+        if (index < 0 || index >= slides.length) return;
+        slides[current].classList.remove("active");
+        dots[current].classList.remove("active");
+        current = index;
+        slides[current].classList.add("active");
+        dots[current].classList.add("active");
+
+        const num = String(current + 1).padStart(2, "0");
+        const total = String(slides.length).padStart(2, "0");
+        counter.textContent = num + " / " + total;
+        progressFill.style.width = ((current + 1) / slides.length) * 100 + "%";
+
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === slides.length - 1;
+      }
+
+      btnPrev.addEventListener("click", () => goTo(current - 1));
+      btnNext.addEventListener("click", () => goTo(current + 1));
+
+      btnFullscreen.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(slides.length - 1);
+        } else if (e.key === "f" || e.key === "F") {
+          btnFullscreen.click();
+        }
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>

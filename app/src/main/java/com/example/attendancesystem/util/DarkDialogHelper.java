@@ -6,16 +6,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.attendancesystem.R;
 
-/**
- * Helper for creating custom Dark Slate styled AlertDialogs with rounded card surfaces.
- */
-public final class DarkDialogHelper {
+public class DarkDialogHelper {
 
     private DarkDialogHelper() {
     }
@@ -31,9 +27,9 @@ public final class DarkDialogHelper {
             String title,
             String message,
             String positiveLabel,
-            @Nullable String negativeLabel,
+            String negativeLabel,
             boolean isDanger,
-            @Nullable Runnable onConfirm
+            final Runnable onConfirm
     ) {
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_confirm, null);
         TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
@@ -50,19 +46,27 @@ public final class DarkDialogHelper {
             btnPos.setTextColor(ContextCompat.getColor(context, R.color.absent_text));
         }
 
-        AlertDialog dialog = createCustomDialog(context, view);
+        final AlertDialog dialog = createCustomDialog(context, view);
 
         if (negativeLabel == null || negativeLabel.isEmpty()) {
             btnNeg.setVisibility(View.GONE);
         } else {
             btnNeg.setText(negativeLabel);
-            btnNeg.setOnClickListener(v -> dialog.dismiss());
+            btnNeg.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    dialog.dismiss();
+                }
+            });
         }
 
-        btnPos.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (onConfirm != null) {
-                onConfirm.run();
+        btnPos.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                if (onConfirm != null) {
+                    onConfirm.run();
+                }
             }
         });
 

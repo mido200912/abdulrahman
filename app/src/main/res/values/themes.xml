@@ -40,7 +40,7 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="TextAppearance.App.KpiLabel" parent="TextAppearance.MaterialComponents.Overline">
+    <style name="TextAppearance.App.StatLabel" parent="TextAppearance.MaterialComponents.Overline">
         <item name="android:textColor">@color/text_muted</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">11sp</item>

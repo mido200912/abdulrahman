@@ -49,7 +49,7 @@
                         style="@style/TextAppearance.App.ScreenTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/app_dashboard_title"
+                        android:text="@string/app_name"
                         android:textSize="22sp" />
 
                     <TextView
@@ -63,7 +63,7 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/bentoKpiRow"
+                android:id="@+id/statsRow"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
@@ -92,11 +92,11 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        style="@style/TextAppearance.App.KpiLabel"
+                        style="@style/TextAppearance.App.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/kpi_students" />
+                        android:text="@string/stat_students" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -118,11 +118,11 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        style="@style/TextAppearance.App.KpiLabel"
+                        style="@style/TextAppearance.App.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/kpi_sessions" />
+                        android:text="@string/stat_sessions" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -144,11 +144,11 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        style="@style/TextAppearance.App.KpiLabel"
+                        style="@style/TextAppearance.App.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/kpi_avg_rate" />
+                        android:text="@string/stat_avg_rate" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -163,7 +163,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/bentoKpiRow"
+                app:layout_constraintTop_toBottomOf="@id/statsRow"
                 app:layout_constraintVertical_bias="0.0">
 
                 <TextView
